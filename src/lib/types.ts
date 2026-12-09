@@ -50,8 +50,7 @@ export interface MeResponse extends Usuario {
 
 // ---------------------------------------------------------------------------
 // Entidades do acervo (backend/src/services/livros|categorias|emprestimos)
-// Campos marcados como opcionais ainda NÃO existem no backend: a interface
-// já está preparada e mostra "—" enquanto a API não os enviar.
+// Campos opcionais podem vir null/ausentes: a interface mostra "—" nesse caso.
 // ---------------------------------------------------------------------------
 
 export interface Categoria {
@@ -62,13 +61,24 @@ export interface Categoria {
 export interface Livro {
   id: number;
   titulo: string;
-  autor: string;
-  idExterno: string | null;
-  categoriaId: number | null;
-  categoria: string | null;
+  autor: string | null;
+  idExterno: string | null; // id na API externa (Open Library: "OL1003040W")
+  isbn?: string | null;
+  capaUrl?: string | null; // URL da imagem da capa
+  sinopse?: string | null;
+  anoPublicacao?: number | null;
+  editora?: string | null;
+  paginas?: number | null;
+  categoriaId: number | null; // categoria PRINCIPAL
+  categoria: string | null; // nome da categoria principal
+  categorias?: Categoria[]; // TODAS as categorias (N:N), principal primeiro
   estoque: number; // exemplares disponíveis
-  isbn?: string | null; // ainda não existe no backend
-  capaUrl?: string | null; // ainda não existe no backend
+}
+
+// Todas as categorias de um livro (usa a principal se a API não mandar a lista)
+export function categoriasDoLivro(livro: Livro): Categoria[] {
+  if (livro.categorias && livro.categorias.length > 0) return livro.categorias;
+  return livro.categoriaId && livro.categoria ? [{ id: livro.categoriaId, nome: livro.categoria }] : [];
 }
 
 // "pendente" ainda não existe no backend (hoje: ativo | devolvido | atrasado)
@@ -80,6 +90,7 @@ export interface Emprestimo {
   usuario: string;
   obraId: number;
   livro: string;
+  capaUrl?: string | null; // capa do livro emprestado
   status: StatusEmprestimo;
   emprestadoEm: string;
   devolvidoEm: string | null;

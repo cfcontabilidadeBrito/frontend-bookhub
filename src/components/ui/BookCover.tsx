@@ -1,9 +1,16 @@
+"use client";
+
 /* eslint-disable @next/next/no-img-element */
+import { useState } from "react";
 import { hash } from "@/lib/format";
 import styles from "./BookCover.module.css";
 
-// Capa do livro. O backend ainda não tem campo de capa (capaUrl):
-// sem imagem, geramos uma capa tipográfica com cor sólida estável por título.
+// Capa do livro. Usa capaUrl (vinda da API) quando existe; sem imagem, ou se
+// a imagem falhar ao carregar, geramos uma capa tipográfica com cor sólida
+// estável por título.
+// <img> comum (e não next/image) porque as capas vêm de domínios externos
+// variados (Open Library, Google Books...), que o next/image exigiria
+// liberar um a um em images.remotePatterns no next.config.ts.
 export function BookCover({
   titulo,
   autor,
@@ -11,14 +18,24 @@ export function BookCover({
   size = "md",
 }: {
   titulo: string;
-  autor?: string;
+  autor?: string | null;
   capaUrl?: string | null;
   size?: "sm" | "md" | "lg";
 }) {
+  const [falhou, setFalhou] = useState(false);
   const cor = `var(--cover-${(hash(titulo) % 6) + 1})`;
 
-  if (capaUrl) {
-    return <img src={capaUrl} alt={`Capa de ${titulo}`} className={`${styles.cover} ${styles[size]}`} />;
+  if (capaUrl && !falhou) {
+    return (
+      <img
+        src={capaUrl}
+        alt={`Capa de ${titulo}`}
+        loading="lazy"
+        onError={() => setFalhou(true)}
+        className={`${styles.cover} ${styles[size]}`}
+        style={{ background: cor }}
+      />
+    );
   }
 
   return (

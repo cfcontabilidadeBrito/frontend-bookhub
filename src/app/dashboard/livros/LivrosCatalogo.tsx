@@ -1,9 +1,10 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookCopy, LayoutGrid, List, Plus, Search } from "lucide-react";
-import { criarLivroAction } from "@/app/dashboard/actions";
+import { BookCopy, Globe, LayoutGrid, List, Plus, Search } from "lucide-react";
+import { criarLivroAction, importarLivroAction } from "@/app/dashboard/actions";
 import { ActionFormModal } from "@/components/library/ActionFormModal";
+import { CategoriaChips, LivroDetalhe } from "@/components/library/LivroDetalhe";
 import { PageHeader } from "@/components/library/PageHeader";
 import { DisponibilidadeBadge } from "@/components/ui/Badge";
 import { BookCover } from "@/components/ui/BookCover";
@@ -14,7 +15,7 @@ import { Field, Input, Select } from "@/components/ui/Form";
 import { Pagination } from "@/components/ui/Pagination";
 import { Table, Td, Th } from "@/components/ui/Table";
 import { useStoredState } from "@/lib/useStoredState";
-import type { Categoria, Livro } from "@/lib/types";
+import { categoriasDoLivro, type Categoria, type Livro } from "@/lib/types";
 import styles from "../listas.module.css";
 
 const POR_PAGINA = 12;
@@ -36,13 +37,16 @@ export function LivrosCatalogo({
   const [pagina, setPagina] = useState(1);
   const [visao, setVisao] = useStoredState<"tabela" | "cards">("bookhub-acervo-visao", "tabela");
   const [modal, setModal] = useState(false);
+  const [importar, setImportar] = useState(false);
+  const [selecionado, setSelecionado] = useState<Livro | null>(null);
 
   const filtrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
     return (livros ?? []).filter((l) => {
       const casaBusca =
-        !termo || [l.titulo, l.autor, l.isbn ?? ""].some((campo) => campo.toLowerCase().includes(termo));
-      const casaCategoria = categoria === "todas" || String(l.categoriaId) === categoria;
+        !termo || [l.titulo, l.autor ?? "", l.isbn ?? ""].some((campo) => campo.toLowerCase().includes(termo));
+      // Um livro pode ter várias categorias: casa se QUALQUER uma for a escolhida
+      const casaCategoria = categoria === "todas" || categoriasDoLivro(l).some((c) => String(c.id) === categoria);
       const casaDisp = disp === "todos" || (disp === "disponivel" ? l.estoque > 0 : l.estoque <= 0);
       return casaBusca && casaCategoria && casaDisp;
     });
@@ -64,9 +68,14 @@ export function LivrosCatalogo({
         title="Acervo de livros"
         description="Gerencie o catálogo, a disponibilidade e as categorias das obras."
         actions={
-          <Button onClick={() => setModal(true)}>
-            <Plus size={16} /> Adicionar livro
-          </Button>
+          <>
+            <Button variant="secondary" onClick={() => setImportar(true)}>
+              <Globe size={16} /> Importar por ISBN
+            </Button>
+            <Button onClick={() => setModal(true)}>
+              <Plus size={16} /> Adicionar livro
+            </Button>
+          </>
         }
       />
 
@@ -123,7 +132,7 @@ export function LivrosCatalogo({
             <thead>
               <tr>
                 <Th>Livro</Th>
-                <Th>Categoria</Th>
+                <Th>Categorias</Th>
                 <Th>ISBN</Th>
                 <Th align="right">Disponíveis</Th>
                 <Th>Status</Th>
@@ -131,17 +140,20 @@ export function LivrosCatalogo({
             </thead>
             <tbody>
               {visiveis.map((l) => (
-                <tr key={l.id}>
+                // Clicar na linha é atalho de mouse; teclado e leitor de tela usam o botão do título
+                <tr key={l.id} className={styles.clicavel} onClick={() => setSelecionado(l)}>
                   <Td>
                     <span className={styles.livroCell}>
                       <BookCover titulo={l.titulo} capaUrl={l.capaUrl} size="sm" />
                       <span>
-                        <strong>{l.titulo}</strong>
+                        <button type="button" className={styles.tituloBotao} onClick={() => setSelecionado(l)}>
+                          <strong>{l.titulo}</strong>
+                        </button>
                         <span>{l.autor}</span>
                       </span>
                     </span>
                   </Td>
-                  <Td label="Categoria">{l.categoria ?? <span className={styles.sub}>—</span>}</Td>
+                  <Td label="Categorias"><CategoriaChips livro={l} max={2} /></Td>
                   <Td label="ISBN" className="tabular">{l.isbn ?? <span className={styles.sub}>—</span>}</Td>
                   <Td label="Disponíveis" align="right" className="tabular">{l.estoque}</Td>
                   <Td label="Status"><DisponibilidadeBadge estoque={l.estoque} /></Td>
@@ -152,14 +164,18 @@ export function LivrosCatalogo({
         ) : (
           <div className={styles.gridCards}>
             {visiveis.map((l) => (
-              <article key={l.id} className={styles.bookCard}>
+              <article key={l.id} className={`${styles.bookCard} ${styles.clicavel}`} onClick={() => setSelecionado(l)}>
                 <BookCover titulo={l.titulo} autor={l.autor} capaUrl={l.capaUrl} />
                 <div>
-                  <h3 className="serif">{l.titulo}</h3>
+                  <h3 className="serif">
+                    <button type="button" className={styles.tituloBotao} onClick={() => setSelecionado(l)}>
+                      {l.titulo}
+                    </button>
+                  </h3>
                   <p>{l.autor}</p>
                 </div>
                 <div className={styles.bookMeta}>
-                  <span>{l.categoria ?? "Sem categoria"}</span>
+                  <CategoriaChips livro={l} max={1} />
                   <DisponibilidadeBadge estoque={l.estoque} />
                 </div>
               </article>
@@ -200,13 +216,54 @@ export function LivrosCatalogo({
           <Field label="Exemplares">
             <Input name="estoque" type="number" min={0} defaultValue={1} required />
           </Field>
+          <Field label="ISBN" hint="Opcional.">
+            <Input name="isbn" placeholder="978-85-..." />
+          </Field>
+          <Field label="Ano de publicação" hint="Opcional.">
+            <Input name="anoPublicacao" type="number" min={1} placeholder="Ex.: 1899" />
+          </Field>
           <div className={styles.full}>
-            <Field label="ISBN" hint="Opcional. Ainda não é salvo pela API.">
-              <Input name="isbn" placeholder="978-85-..." />
+            <Field label="URL da capa" hint="Opcional. Ex.: https://covers.openlibrary.org/b/isbn/9788525406798-L.jpg">
+              <Input name="capaUrl" type="url" placeholder="https://..." />
+            </Field>
+          </div>
+          <div className={styles.full}>
+            <Field label="Sinopse" hint="Opcional.">
+              <Input name="sinopse" placeholder="Resumo da obra" />
             </Field>
           </div>
         </div>
       </ActionFormModal>
+
+      <ActionFormModal
+        open={importar}
+        onClose={() => setImportar(false)}
+        title="Importar por ISBN"
+        description="Busca título, autor, capa e sinopse na Open Library (ou Google Books) e cadastra no acervo."
+        submitLabel="Importar livro"
+        action={importarLivroAction}
+      >
+        <div className={styles.formGrid}>
+          <div className={styles.full}>
+            <Field label="ISBN" hint="10 ou 13 dígitos. Ex.: 9780060935467">
+              <Input name="isbn" required placeholder="978..." autoFocus />
+            </Field>
+          </div>
+          <Field label="Categoria">
+            <Select name="categoriaId" defaultValue="">
+              <option value="">Sem categoria</option>
+              {categorias?.map((c) => (
+                <option key={c.id} value={c.id}>{c.nome}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Exemplares">
+            <Input name="estoque" type="number" min={0} defaultValue={1} required />
+          </Field>
+        </div>
+      </ActionFormModal>
+
+      <LivroDetalhe livro={selecionado} onClose={() => setSelecionado(null)} />
     </>
   );
 }

@@ -35,9 +35,16 @@ function pendente(endpoint: string): AcaoResultado {
   return { ok: false, mensagem: `Integração pendente: ${endpoint}` };
 }
 
-// POST /livros  { titulo, autor, categoriaId, estoque }  (admin)
+// POST /livros  { titulo, autor, categoriaId, estoque, isbn?, capaUrl?, sinopse?, anoPublicacao?, categoriaIds? }  (admin)
 export async function criarLivroAction(_formData: FormData): Promise<AcaoResultado> {
   return pendente("POST /livros");
+}
+
+// POST /livros/importar  { isbn, estoque, categoriaId?, categoriaIds? }  (admin)
+// O backend busca capa, sinopse etc. na Open Library / Google Books.
+// Atenção: FormData devolve texto -> converta estoque e categoriaId com Number().
+export async function importarLivroAction(_formData: FormData): Promise<AcaoResultado> {
+  return pendente("POST /livros/importar");
 }
 
 // POST /emprestimos  { obraId }  (somente leitor)

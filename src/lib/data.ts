@@ -22,7 +22,8 @@ import type { Categoria, Emprestimo, Livro, UsuarioEmpresa } from "./types";
 // (o backend devolve 403 "Selecione uma empresa..." se faltar).
 // ===========================================================================
 
-// GET /livros  (filtros opcionais: ?categoriaId=&autor=)
+// GET /livros  (filtros opcionais: ?categoriaId=&autor=&q=)
+// Cada livro já vem com capaUrl, sinopse, isbn, editora... e categorias[] (N:N).
 export async function carregarLivros(): Promise<Livro[] | null> {
   return null;
 }
