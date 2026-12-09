@@ -1,0 +1,42 @@
+.shell {
+  min-height: 100vh;
+}
+
+.main {
+  margin-left: var(--sidebar-w);
+  min-width: 0;
+  transition: margin-left 0.2s ease;
+}
+
+:global(html[data-sidebar="collapsed"]) .main {
+  margin-left: var(--sidebar-w-collapsed);
+}
+
+.content {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 32px;
+}
+
+.backdrop {
+  display: none;
+}
+
+@media (max-width: 960px) {
+  .main,
+  :global(html[data-sidebar="collapsed"]) .main {
+    margin-left: 0;
+  }
+
+  .content {
+    padding: 24px 16px;
+  }
+
+  .backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 35;
+    background: var(--overlay);
+  }
+}
