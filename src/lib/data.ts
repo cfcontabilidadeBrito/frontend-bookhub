@@ -1,44 +1,38 @@
 import "server-only";
+import { apiFetch } from "./api";
+import { getToken } from "./session";
 import type { Categoria, Emprestimo, Livro, UsuarioEmpresa } from "./types";
 
 // ===========================================================================
 // Carregadores de dados das páginas internas.
 //
-// Convenção:
-//   null  -> ainda NÃO integrado com o backend (a tela mostra "aguardando integração")
-//   []    -> integrado, mas sem registros (a tela mostra o estado vazio normal)
-//
-// TODO (aula): troque cada `return null` pela chamada real. Exemplo:
-//
-//   import { apiFetch } from "./api";
-//   import { getToken } from "./session";
-//
-//   export async function carregarLivros() {
-//     const token = await getToken();
-//     return apiFetch<Livro[]>("/livros", { token });
-//   }
-//
-// Lembre: /livros, /categorias, /emprestimos e /usuarios exigem token COM empresa
-// (o backend devolve 403 "Selecione uma empresa..." se faltar).
+// Todas as rotas abaixo exigem token COM empresa (o backend devolve 403
+// "Selecione uma empresa..." se faltar). Erros de API (ApiError) sobem para
+// o error boundary do Next.
 // ===========================================================================
+
+async function get<T>(path: string): Promise<T> {
+  const token = await getToken();
+  return apiFetch<T>(path, { token });
+}
 
 // GET /livros  (filtros opcionais: ?categoriaId=&autor=&q=)
 // Cada livro já vem com capaUrl, sinopse, isbn, editora... e categorias[] (N:N).
 export async function carregarLivros(): Promise<Livro[] | null> {
-  return null;
+  return get<Livro[]>("/livros");
 }
 
 // GET /categorias
 export async function carregarCategorias(): Promise<Categoria[] | null> {
-  return null;
+  return get<Categoria[]>("/categorias");
 }
 
 // GET /emprestimos  (admin vê todos; leitor vê só os próprios. Filtro: ?status=)
 export async function carregarEmprestimos(): Promise<Emprestimo[] | null> {
-  return null;
+  return get<Emprestimo[]>("/emprestimos");
 }
 
 // GET /usuarios  (somente admin)
 export async function carregarUsuarios(): Promise<UsuarioEmpresa[] | null> {
-  return null;
+  return get<UsuarioEmpresa[]>("/usuarios");
 }
