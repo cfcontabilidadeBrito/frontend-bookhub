@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import { DisponibilidadeBadge } from "@/components/ui/Badge";
 import { BookCover } from "@/components/ui/BookCover";
 import { Modal } from "@/components/ui/Modal";
@@ -35,7 +36,15 @@ function linkExterno(idExterno: string | null) {
 }
 
 // Detalhe do livro: capa grande, sinopse e ficha técnica
-export function LivroDetalhe({ livro, onClose }: { livro: Livro | null; onClose: () => void }) {
+export function LivroDetalhe({
+  livro,
+  onClose,
+  footer,
+}: {
+  livro: Livro | null;
+  onClose: () => void;
+  footer?: ReactNode;
+}) {
   const ficha: [string, string | number | null | undefined][] = livro
     ? [
         ["Autor", livro.autor],
@@ -48,7 +57,7 @@ export function LivroDetalhe({ livro, onClose }: { livro: Livro | null; onClose:
     : [];
 
   return (
-    <Modal wide open={livro !== null} onClose={onClose} title={livro?.titulo ?? ""} description={livro?.autor ?? undefined}>
+    <Modal wide open={livro !== null} onClose={onClose} title={livro?.titulo ?? ""} description={livro?.autor ?? undefined} footer={footer}>
       {livro && (
         <div className={styles.detalhe}>
           <div className={styles.capa}>

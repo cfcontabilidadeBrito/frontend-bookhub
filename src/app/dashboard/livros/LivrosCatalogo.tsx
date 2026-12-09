@@ -1,8 +1,15 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { BookCopy, Globe, LayoutGrid, List, Plus, Search } from "lucide-react";
-import { criarLivroAction, importarLivroAction } from "@/app/dashboard/actions";
+import { BookCopy, Globe, LayoutGrid, List, Pencil, Plus, Search, Trash2 } from "lucide-react";
+import {
+  atualizarLivroAction,
+  consultarLivroExternoAction,
+  criarLivroAction,
+  importarLivroAction,
+  removerLivroAction,
+} from "@/app/dashboard/actions";
+import { ConfirmAction } from "@/components/library/ConfirmAction";
 import { ActionFormModal } from "@/components/library/ActionFormModal";
 import { CategoriaChips, LivroDetalhe } from "@/components/library/LivroDetalhe";
 import { PageHeader } from "@/components/library/PageHeader";
@@ -15,7 +22,7 @@ import { Field, Input, Select } from "@/components/ui/Form";
 import { Pagination } from "@/components/ui/Pagination";
 import { Table, Td, Th } from "@/components/ui/Table";
 import { useStoredState } from "@/lib/useStoredState";
-import { categoriasDoLivro, type Categoria, type Livro } from "@/lib/types";
+import { categoriasDoLivro, type Categoria, type Livro, type LivroExterno } from "@/lib/types";
 import styles from "../listas.module.css";
 
 const POR_PAGINA = 12;
@@ -26,10 +33,12 @@ export function LivrosCatalogo({
   livros,
   categorias,
   buscaInicial,
+  isAdmin,
 }: {
   livros: Livro[] | null;
   categorias: Categoria[] | null;
   buscaInicial: string;
+  isAdmin: boolean;
 }) {
   const [busca, setBusca] = useState(buscaInicial);
   const [categoria, setCategoria] = useState("todas");
@@ -39,6 +48,19 @@ export function LivrosCatalogo({
   const [modal, setModal] = useState(false);
   const [importar, setImportar] = useState(false);
   const [selecionado, setSelecionado] = useState<Livro | null>(null);
+  const [editando, setEditando] = useState<Livro | null>(null);
+  const [isbnPreview, setIsbnPreview] = useState("");
+  const [preview, setPreview] = useState<LivroExterno | { erro: string } | null>(null);
+  const [buscandoPreview, setBuscandoPreview] = useState(false);
+
+  // GET /livros/externo/:isbn - mostra o que seria importado, sem gravar
+  async function consultarIsbn() {
+    if (!isbnPreview.trim()) return;
+    setBuscandoPreview(true);
+    const r = await consultarLivroExternoAction(isbnPreview);
+    setPreview(r.ok ? r.livro : { erro: r.mensagem });
+    setBuscandoPreview(false);
+  }
 
   const filtrados = useMemo(() => {
     const termo = busca.trim().toLowerCase();
@@ -68,14 +90,16 @@ export function LivrosCatalogo({
         title="Acervo de livros"
         description="Gerencie o catálogo, a disponibilidade e as categorias das obras."
         actions={
-          <>
-            <Button variant="secondary" onClick={() => setImportar(true)}>
-              <Globe size={16} /> Importar por ISBN
-            </Button>
-            <Button onClick={() => setModal(true)}>
-              <Plus size={16} /> Adicionar livro
-            </Button>
-          </>
+          isAdmin ? (
+            <>
+              <Button variant="secondary" onClick={() => setImportar(true)}>
+                <Globe size={16} /> Importar por ISBN
+              </Button>
+              <Button onClick={() => setModal(true)}>
+                <Plus size={16} /> Adicionar livro
+              </Button>
+            </>
+          ) : undefined
         }
       />
 
@@ -123,7 +147,7 @@ export function LivrosCatalogo({
             icon={<BookCopy size={22} />}
             title="Nenhum livro cadastrado"
             description="Comece adicionando o primeiro livro ao acervo."
-            action={<Button onClick={() => setModal(true)}><Plus size={16} /> Adicionar livro</Button>}
+            action={isAdmin ? <Button onClick={() => setModal(true)}><Plus size={16} /> Adicionar livro</Button> : undefined}
           />
         ) : filtrados.length === 0 ? (
           <EmptyState icon={<Search size={22} />} title="Nenhum resultado" description="Ajuste a busca ou os filtros." />
@@ -237,7 +261,11 @@ export function LivrosCatalogo({
 
       <ActionFormModal
         open={importar}
-        onClose={() => setImportar(false)}
+        onClose={() => {
+          setImportar(false);
+          setPreview(null);
+          setIsbnPreview("");
+        }}
         title="Importar por ISBN"
         description="Busca título, autor, capa e sinopse na Open Library (ou Google Books) e cadastra no acervo."
         submitLabel="Importar livro"
@@ -246,8 +274,21 @@ export function LivrosCatalogo({
         <div className={styles.formGrid}>
           <div className={styles.full}>
             <Field label="ISBN" hint="10 ou 13 dígitos. Ex.: 9780060935467">
-              <Input name="isbn" required placeholder="978..." autoFocus />
+              <Input name="isbn" required placeholder="978..." autoFocus value={isbnPreview} onChange={(e) => { setIsbnPreview(e.target.value); setPreview(null); }} />
             </Field>
+          </div>
+          <div className={styles.full}>
+            <Button type="button" variant="secondary" size="sm" loading={buscandoPreview} onClick={consultarIsbn}>
+              <Search size={14} /> Pré-visualizar
+            </Button>
+            {preview && "erro" in preview && <p className={styles.sub}>{preview.erro}</p>}
+            {preview && "titulo" in preview && (
+              <p className={styles.sub}>
+                <strong>{preview.titulo}</strong> — {preview.autor ?? "autor não informado"}
+                {preview.editora ? ` · ${preview.editora}` : ""}
+                {preview.anoPublicacao ? ` · ${preview.anoPublicacao}` : ""} (fonte: {preview.fonte})
+              </p>
+            )}
           </div>
           <Field label="Categoria">
             <Select name="categoriaId" defaultValue="">
@@ -263,7 +304,84 @@ export function LivrosCatalogo({
         </div>
       </ActionFormModal>
 
-      <LivroDetalhe livro={selecionado} onClose={() => setSelecionado(null)} />
+      <LivroDetalhe
+        livro={selecionado}
+        onClose={() => setSelecionado(null)}
+        footer={
+          isAdmin && selecionado ? (
+            <>
+              <ConfirmAction
+                label="Excluir"
+                icon={<Trash2 size={14} />}
+                title="Excluir livro"
+                description={`Excluir "${selecionado.titulo}" do acervo? Não é possível se houver empréstimos.`}
+                confirmLabel="Excluir"
+                danger
+                action={() => removerLivroAction(selecionado.id)}
+                onDone={() => setSelecionado(null)}
+              />
+              <Button
+                size="sm"
+                onClick={() => {
+                  setEditando(selecionado);
+                  setSelecionado(null);
+                }}
+              >
+                <Pencil size={14} /> Editar
+              </Button>
+            </>
+          ) : undefined
+        }
+      />
+
+      <ActionFormModal
+        key={editando?.id ?? "novo"}
+        open={editando !== null}
+        onClose={() => setEditando(null)}
+        title="Editar livro"
+        submitLabel="Salvar alterações"
+        action={(fd) => atualizarLivroAction(editando!.id, fd)}
+      >
+        <div className={styles.formGrid}>
+          <div className={styles.full}>
+            <Field label="Título">
+              <Input name="titulo" required defaultValue={editando?.titulo} />
+            </Field>
+          </div>
+          <div className={styles.full}>
+            <Field label="Autor">
+              <Input name="autor" defaultValue={editando?.autor ?? ""} />
+            </Field>
+          </div>
+          <Field label="Categoria principal">
+            <Select name="categoriaId" defaultValue={editando?.categoriaId ?? ""}>
+              <option value="">Sem categoria</option>
+              {categorias?.map((c) => (
+                <option key={c.id} value={c.id}>{c.nome}</option>
+              ))}
+            </Select>
+          </Field>
+          <Field label="Exemplares">
+            <Input name="estoque" type="number" min={0} defaultValue={editando?.estoque ?? 0} required />
+          </Field>
+          <Field label="ISBN">
+            <Input name="isbn" defaultValue={editando?.isbn ?? ""} />
+          </Field>
+          <Field label="Ano de publicação">
+            <Input name="anoPublicacao" type="number" min={1} defaultValue={editando?.anoPublicacao ?? ""} />
+          </Field>
+          <div className={styles.full}>
+            <Field label="URL da capa">
+              <Input name="capaUrl" type="url" defaultValue={editando?.capaUrl ?? ""} />
+            </Field>
+          </div>
+          <div className={styles.full}>
+            <Field label="Sinopse">
+              <Input name="sinopse" defaultValue={editando?.sinopse ?? ""} />
+            </Field>
+          </div>
+        </div>
+      </ActionFormModal>
     </>
   );
 }
