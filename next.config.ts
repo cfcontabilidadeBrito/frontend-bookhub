@@ -1,9 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Mantemos a configuração mínima para fins didáticos:
+  // todas as páginas que leem cookies são renderizadas por requisição.
 };
 
 export default nextConfig;

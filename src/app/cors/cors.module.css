@@ -1,0 +1,415 @@
+.page {
+  padding-top: 48px;
+  padding-bottom: 96px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.intro {
+  color: var(--text-muted);
+  line-height: 1.7;
+  max-width: 72ch;
+}
+
+.intro code,
+.card p code {
+  color: var(--primary);
+}
+
+.lista {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.card {
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.card header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.card header svg {
+  color: var(--primary);
+}
+
+.card h2 {
+  font-size: 1.05rem;
+}
+
+.card p {
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.button {
+  align-self: flex-start;
+  padding: 8px 20px;
+  border: none;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--on-primary);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.ok,
+.erro {
+  padding: 12px;
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 0.85rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.ok {
+  color: var(--success);
+}
+
+.erro {
+  color: var(--danger);
+}
+
+/* ===== Laboratório animado + tour guiado ===== */
+.lab {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin-top: 16px;
+  padding-bottom: 180px;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.tab,
+.tourBtn,
+.nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.tab:disabled,
+.nav:disabled,
+.button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.tabAtiva {
+  border-color: var(--primary);
+  background: var(--surface-2);
+  color: var(--primary);
+}
+
+.tourBtn {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.descricao {
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 80ch;
+  min-height: 3.2em;
+}
+
+.palco {
+  position: relative;
+  height: 400px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  overflow: hidden;
+}
+
+.linhas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.linhas line {
+  stroke: var(--border);
+  stroke-width: 0.4;
+  stroke-dasharray: 2 2;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.5px;
+}
+
+.no {
+  position: absolute;
+  width: 150px;
+  padding: 12px 8px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  z-index: 1;
+}
+
+.no svg {
+  color: var(--primary);
+}
+
+.no span {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.escudo {
+  position: absolute;
+  top: -14px;
+  right: -14px;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--surface);
+  border: 2px solid currentColor;
+}
+
+.escudo svg {
+  color: inherit;
+}
+
+.escudo_ok {
+  color: var(--success);
+}
+
+.escudo_block {
+  color: var(--danger);
+}
+
+.escudo_pergunta {
+  color: var(--warning);
+}
+
+.pacote {
+  position: absolute;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+  z-index: 2;
+  box-shadow: var(--shadow-lg);
+  color: var(--on-primary);
+}
+
+.pacote_req {
+  background: var(--primary);
+}
+
+.pacote_ok {
+  background: var(--success);
+}
+
+.pacote_err {
+  background: var(--danger);
+}
+
+.pacote_neutral {
+  background: var(--text-subtle);
+}
+
+.acoes {
+  display: flex;
+  gap: 12px;
+}
+
+.acoes .button,
+.tour .button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.painel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+}
+
+@media (max-width: 760px) {
+  .painel {
+    grid-template-columns: 1fr;
+  }
+}
+
+.log {
+  list-style: none;
+  margin: 0;
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 1px solid var(--border-subtle);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  min-height: 120px;
+}
+
+.log li {
+  padding-left: 10px;
+  border-left: 3px solid var(--border);
+}
+
+.log_req {
+  border-left-color: var(--primary) !important;
+}
+
+.log_ok {
+  border-left-color: var(--success) !important;
+  color: var(--success);
+}
+
+.log_err {
+  border-left-color: var(--danger) !important;
+  color: var(--danger);
+}
+
+.vazio {
+  border: none !important;
+  color: var(--text-subtle);
+}
+
+.veredito {
+  padding: 16px;
+  border-radius: var(--radius);
+  border: 2px solid;
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.veredito p {
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.veredito pre {
+  margin: 0;
+  padding: 10px;
+  border-radius: 8px;
+  background: var(--bg);
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.vOk {
+  border-color: var(--success);
+}
+
+.vOk h3 {
+  color: var(--success);
+}
+
+.vErr {
+  border-color: var(--danger);
+}
+
+.vErr h3 {
+  color: var(--danger);
+}
+
+.tour {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  transform: translateX(-50%);
+  width: min(560px, calc(100vw - 32px));
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--primary);
+  background: var(--surface);
+  box-shadow: var(--shadow-lg);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  z-index: 50;
+}
+
+.tour h3 {
+  margin: 0 0 6px;
+  color: var(--primary);
+}
+
+.tour p {
+  color: var(--text-muted);
+  line-height: 1.6;
+  margin-bottom: 12px;
+}
+
+.tour footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fechar {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.pontos {
+  display: flex;
+  gap: 6px;
+}
+
+.pontos i {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--border);
+}
+
+.pontos i.pontoAtivo {
+  background: var(--primary);
+}

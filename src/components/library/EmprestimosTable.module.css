@@ -1,0 +1,14 @@
+.livro {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.titulo {
+  font-weight: 500;
+}
+
+.sub {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
