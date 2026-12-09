@@ -1,0 +1,21 @@
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding: 10px 14px;
+  border-radius: var(--radius);
+  background: var(--warning-soft);
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.notice svg {
+  flex-shrink: 0;
+  color: var(--warning);
+}
+
+.notice code {
+  font-size: 0.85em;
+  font-weight: 500;
+}
