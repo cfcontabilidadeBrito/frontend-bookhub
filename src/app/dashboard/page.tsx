@@ -11,7 +11,7 @@ import { StatCard } from "@/components/library/StatCard";
 import { getUsuarioLogado } from "@/lib/auth";
 import { carregarEmprestimos, carregarLivros } from "@/lib/data";
 import { formatarDataHora, primeiroNome, saudacao } from "@/lib/format";
-import type { Emprestimo, Livro } from "@/lib/types";
+import { categoriasDoLivro, type Emprestimo, type Livro } from "@/lib/types";
 import styles from "./dashboard.module.css";
 
 export default async function DashboardPage() {
@@ -96,7 +96,7 @@ function Indicadores({ livros, emprestimos }: { livros: Livro[] | null; empresti
         label="Livros cadastrados"
         value={livros?.length ?? null}
         icon={BookCopy}
-        hint={livros ? `${new Set(livros.map((l) => l.categoria).filter(Boolean)).size} categorias no acervo` : aguardando}
+        hint={livros ? `${new Set(livros.flatMap((l) => categoriasDoLivro(l).map((c) => c.id))).size} categorias no acervo` : aguardando}
       />
       <StatCard
         label="Livros disponíveis"

@@ -10,12 +10,13 @@ import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Field, Input } from "@/components/ui/Form";
 import { Table, Td, Th } from "@/components/ui/Table";
-import type { Categoria, Livro } from "@/lib/types";
+import { categoriasDoLivro, type Categoria, type Livro } from "@/lib/types";
 import styles from "../listas.module.css";
 
 export function CategoriasView({ categorias, livros }: { categorias: Categoria[] | null; livros: Livro[] | null }) {
   const [modal, setModal] = useState(false);
-  const porCategoria = (id: number) => livros?.filter((l) => l.categoriaId === id).length;
+  // Conta o livro em TODAS as categorias dele (relação N:N), não só na principal
+  const porCategoria = (id: number) => livros?.filter((l) => categoriasDoLivro(l).some((c) => c.id === id)).length;
 
   return (
     <>
