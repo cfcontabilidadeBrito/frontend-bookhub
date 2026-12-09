@@ -81,6 +81,20 @@ export function categoriasDoLivro(livro: Livro): Categoria[] {
   return livro.categoriaId && livro.categoria ? [{ id: livro.categoriaId, nome: livro.categoria }] : [];
 }
 
+// GET /livros/externo/:isbn (pré-visualização, não grava)
+export interface LivroExterno {
+  fonte: string;
+  idExterno: string | null;
+  titulo: string;
+  autor: string | null;
+  isbn: string;
+  capaUrl: string | null;
+  sinopse: string | null;
+  anoPublicacao: number | null;
+  editora: string | null;
+  paginas: number | null;
+}
+
 // "pendente" ainda não existe no backend (hoje: ativo | devolvido | atrasado)
 export type StatusEmprestimo = "ativo" | "devolvido" | "atrasado" | "pendente";
 
