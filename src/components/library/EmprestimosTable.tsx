@@ -30,7 +30,7 @@ export function EmprestimosTable({ emprestimos, comAcoes = false }: { emprestimo
           <tr key={e.id}>
             <Td>
               <span className={styles.livro}>
-                <BookCover titulo={e.livro} size="sm" />
+                <BookCover titulo={e.livro} capaUrl={e.capaUrl} size="sm" />
                 <span className={styles.titulo}>{e.livro}</span>
               </span>
             </Td>

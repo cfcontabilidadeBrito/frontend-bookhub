@@ -13,9 +13,10 @@ type Props = {
   description?: string;
   children: ReactNode;
   footer?: ReactNode;
+  wide?: boolean; // diálogo mais largo (ex.: detalhe do livro)
 };
 
-export function Modal({ open, onClose, title, description, children, footer }: Props) {
+export function Modal({ open, onClose, title, description, children, footer, wide }: Props) {
   useEffect(() => {
     if (!open) return;
     const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -44,7 +45,7 @@ export function Modal({ open, onClose, title, description, children, footer }: P
             role="dialog"
             aria-modal="true"
             aria-labelledby="modal-title"
-            className={styles.dialog}
+            className={`${styles.dialog} ${wide ? styles.wide : ""}`}
             onMouseDown={(e) => e.stopPropagation()}
             initial={{ opacity: 0, y: 12, scale: 0.98 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
