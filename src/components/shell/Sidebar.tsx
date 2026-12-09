@@ -19,6 +19,8 @@ type Props = {
 
 export function Sidebar({ empresa, recolhida, onToggleRecolhida, mobileAberta, onNavegar }: Props) {
   const pathname = usePathname();
+  const isAdmin = empresa?.papel === "admin";
+  const visivel = (i: NavItem) => !i.somenteAdmin || isAdmin;
 
   const renderItem = ({ href, label, icon: Icon }: NavItem) => {
     const ativo = itemAtivo(pathname, href);
@@ -55,7 +57,7 @@ export function Sidebar({ empresa, recolhida, onToggleRecolhida, mobileAberta, o
       )}
 
       <nav className={styles.nav}>
-        <ul>{NAV_PRINCIPAL.map(renderItem)}</ul>
+        <ul>{NAV_PRINCIPAL.filter(visivel).map(renderItem)}</ul>
         <ul className={styles.secundaria}>{NAV_SECUNDARIA.map(renderItem)}</ul>
       </nav>
 

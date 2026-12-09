@@ -10,13 +10,13 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type NavItem = { href: string; label: string; icon: LucideIcon };
+export type NavItem = { href: string; label: string; icon: LucideIcon; somenteAdmin?: boolean };
 
 export const NAV_PRINCIPAL: NavItem[] = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/dashboard/livros", label: "Acervo de livros", icon: BookCopy },
   { href: "/dashboard/emprestimos", label: "Empréstimos", icon: Repeat },
-  { href: "/dashboard/usuarios", label: "Usuários", icon: Users },
+  { href: "/dashboard/usuarios", label: "Usuários", icon: Users, somenteAdmin: true },
   { href: "/dashboard/categorias", label: "Categorias", icon: Tags },
   { href: "/dashboard/historico", label: "Histórico", icon: History },
 ];
